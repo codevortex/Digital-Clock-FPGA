@@ -59,7 +59,7 @@ task checkSec (output secOverflow);
             $display("ERROR @ time %t: Actual - %0d ; Expected - %0d\n",
               $time, expectedS1[indexS1], s1);
           end else begin
-            $display("Matched @ time %t\n", $time);
+            //$display("Matched @ time %t\n", $time);
           end
 
           
@@ -67,7 +67,7 @@ task checkSec (output secOverflow);
             $display("ERROR @ time %t: Actual - %0d ; Expected - %0d\n",
               $time, expectedS2[indexS2], s2);
           end else begin
-            $display("Matched @ time %t\n", $time);
+            //$display("Matched @ time %t\n", $time);
           end
 
 
@@ -130,7 +130,7 @@ task checkMin (output minOverflow);
               $time, m1, expectedM1[indexM1]);
             minDebugM1 = 1;
           end else begin
-            $display("Matched @ time %t\n", $time);
+            //$display("Matched @ time %t\n", $time);
             minDebugM1 = 0;
           end
 
@@ -140,7 +140,7 @@ task checkMin (output minOverflow);
               $time, m2, expectedM2[indexM2]);
               minDebugM2 = 1;
           end else begin
-            $display("Matched @ time %t\n", $time);
+            //$display("Matched @ time %t\n", $time);
             minDebugM2 = 0;
           end
 
@@ -168,6 +168,13 @@ wire enSigToH1;
 assign enSigToH1 = ((enSigToM1 == 1) && 
   (m1==9) && (m2==5)) ? 1 : 0;
 
+reg hDebugH1;
+reg hDebugH2;
+
+wire loadH;
+assign loadH = ((h2==1) & (h1==2) &
+ (enSigToH1 == 1)) | loadCmd;
+
 task checkHours(hOverflow);
 begin
     reg [3:0] expectedH1 [10];
@@ -191,7 +198,7 @@ begin
         indexH2 = 0;
         @(posedge clk);
       end else begin
-        if (loadCmd) begin
+        if (loadH) begin
           indexH1 = 1;
           indexH2 = 0;
           @(posedge clk);
@@ -199,20 +206,20 @@ begin
           if(expectedH1[indexH1] !== h1) begin
             $display("ERROR @ time %t: Actual - %0d ; Expected - %0d",
               $time, h1, expectedH1[indexH1]);
-            //minDebugH1 = 1;
+            hDebugH1 = 1;
           end else begin
-            $display("Matched @ time %t", $time);
-            //minDebugM1 = 0;
+            //$display("Matched @ time %t", $time);
+            hDebugH1 = 0;
           end
 
           
           if(expectedH2[indexH2] !== h2) begin
             $display("ERROR @ time %t: Actual - %0d ; Expected - %0d",
               $time, h2, expectedH2[indexH2]);
-              //minDebugM2 = 1;
+              hDebugH2 = 1;
           end else begin
-            $display("Matched @ time %t", $time);
-            //minDebugM2 = 0;
+            //$display("Matched @ time %t", $time);
+            hDebugH2 = 0;
           end
 
           if(enSigToH1==1) begin
@@ -220,9 +227,6 @@ begin
             if(indexH1 > 9) begin
               indexH1 = 0;
               indexH2 = indexH2 + 1;
-              if(indexH2 > 1) begin
-                indexH2 = 0;
-              end
             end
           end
           @(posedge clk);
@@ -233,26 +237,33 @@ begin
 end
 endtask;
 
-//
+int testCase;
+`include "test/test1/test1.sv"
+`include "test/test2/test2.sv"
 
 initial begin
-    //Dump waves
-    $dumpfile("out/DigitalClockVCD.vcd");
-    $dumpvars(0,DigitalClockTB);
+  //Dump waves
+  $dumpfile("DigitalClockVCD.vcd");
+  $dumpvars(0,DigitalClockTB);
 
-    rst = 1;
-    en = 1;
-    loadCmd = 0;
-    @ (posedge clk);
-    @ (posedge clk);
-    #2 rst = 0;
-    loadCmd = 1;
-    @ (posedge clk);
-    #2 loadCmd = 0;
-
-    repeat (2000000) @ (negedge clk);
-    $finish;
+  if($value$plusargs("TEST=%d", testCase)) begin
+    $display("Running test #%0d", testCase);
   end
+
+  case(testCase)
+    1:begin
+      test1();
+    end
+    2:begin
+      test2();
+    end
+    default: begin
+      $display("Unsupported test case");
+      $finish;
+    end
+  endcase;
+  $finish;
+end
 
   wire secOverflow;
   wire minOverflow;

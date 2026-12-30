@@ -63,14 +63,14 @@ UnitCount #(.digitUpCount(5)) m2Count (
 
 wire enSigToH1;
 assign enSigToH1 = enSigToM2 & countOverflowM2;
-wire loadH1To1;
-assign loadH1To1 = (countOverflowH2 & (h2==2) & 
+wire loadH;
+assign loadH = ((h2==1) & (h1==2) & 
   (enSigToH1==1)) | loadCmd;
 
 UnitCount #(.digitUpCount(9)) h1Count (
   .clk(clk),
   .loadIn(1), // load 01:00:00 am
-  .loadCmd(loadH1To1),
+  .loadCmd(loadH),
   .rst(rst),
   .en(enSigToH1),
   .unitTime(h1),
@@ -83,7 +83,7 @@ assign enSigToH2 = enSigToH1 & countOverflowH1;
 UnitCount #(.digitUpCount(1)) h2Count (
   .clk(clk),
   .loadIn(0),
-  .loadCmd(loadCmd),
+  .loadCmd(loadH),
   .rst(rst),
   .en(enSigToH2),
   .unitTime(h2),
