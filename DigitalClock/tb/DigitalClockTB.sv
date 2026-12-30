@@ -1,4 +1,3 @@
-
 `timescale 1ns/1ps
 module DigitalClockTB();
 
@@ -234,6 +233,7 @@ begin
 end
 endtask;
 
+//
 
 initial begin
     //Dump waves
