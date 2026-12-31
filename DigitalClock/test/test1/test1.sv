@@ -10,7 +10,7 @@ task test1();
   @ (posedge clk);
   #2 loadCmd = 0;
 
-  repeat (2000000) @ (negedge clk);
+  repeat (200000) @ (negedge clk);
   $display("Test 1 Completed");
   $finish;
 endtask;

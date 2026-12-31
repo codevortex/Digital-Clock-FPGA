@@ -19,3 +19,6 @@ test1:
 
 test2:	
 	cd ${DPATH}/test/test2 && ../../out/DigitalClockExe +TEST=2 | tee test2Log.txt
+
+test3:	
+	cd ${DPATH}/test/test3 && ../../out/DigitalClockExe +TEST=3 | tee test3Log.txt
